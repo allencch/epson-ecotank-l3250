@@ -1,0 +1,21 @@
+pkgname=epson-escpr
+pkgver=1.8.8
+pkgrel=1
+pkgdesc="Epson ESC/P-R inkjet printer driver"
+arch=('x86_64')
+url="https://download-center.epson.com/softwares"
+license=('custom')
+depends=('cups' 'ghostscript' 'glibc')
+source=("epson-inkjet-printer-escpr_1.8.8-1_amd64.deb")
+noextract=("epson-inkjet-printer-escpr_1.8.8-1_amd64.deb")
+sha256sums=('SKIP')
+
+package() {
+    cd "$srcdir"
+
+    tmpdir=$(mktemp -d)
+    bsdtar -xf epson-inkjet-printer-escpr_1.8.8-1_amd64.deb -C "$tmpdir"
+    bsdtar -xf "$tmpdir"/data.tar.* -C "$pkgdir"
+
+    rm -rf "$tmpdir"
+}

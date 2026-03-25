@@ -1,0 +1,69 @@
+pkgname=epson-scan2
+pkgver=6.7.87.0
+pkgrel=1
+pkgdesc="Epson Scan 2 driver with non-free plugin"
+arch=('x86_64')
+url="https://download-center.epson.com/softwares"
+license=('custom')
+depends=('glibc' 'gtk3' 'sane')
+source=("epsonscan2-bundle-6.7.87.0.x86_64.deb.tar.gz")
+sha256sums=('SKIP')
+
+_extract_deb() {
+    local deb="$1"
+    local tmpdir
+    tmpdir=$(mktemp -d)
+
+    bsdtar -xf "$deb" -C "$tmpdir"
+    bsdtar -xf "$tmpdir"/data.tar.* -C "$pkgdir"
+
+    rm -rf "$tmpdir"
+}
+
+package() {
+    cd "$srcdir"
+
+    # Extract bundle
+    bsdtar -xf epsonscan2-bundle-6.7.87.0.x86_64.deb.tar.gz
+    cd epsonscan2-bundle-6.7.87.0.x86_64.deb
+
+    extract_one() {
+        local deb="$1"
+        local tmpdir
+        tmpdir=$(mktemp -d)
+
+        # Extract .deb
+        bsdtar -xf "$deb" -C "$tmpdir"
+
+        # Find data archive
+        local data_archive
+        data_archive=$(find "$tmpdir" -name "data.tar.*")
+
+        # Create extraction dir
+        mkdir -p "$tmpdir/data"
+
+        # Extract data
+        bsdtar -xf "$data_archive" -C "$tmpdir/data"
+
+        # --- Fix udev rules ---
+        if [ -d "$tmpdir/data/lib/udev" ]; then
+            mkdir -p "$pkgdir/usr/lib"
+            mv "$tmpdir/data/lib/udev" "$pkgdir/usr/lib/"
+        fi
+
+        # --- Fix remaining /lib ---
+        if [ -d "$tmpdir/data/lib" ]; then
+            mkdir -p "$pkgdir/usr/lib"
+            cp -a "$tmpdir/data/lib/." "$pkgdir/usr/lib/"
+        fi
+
+        # --- Copy standard dirs ---
+        [ -d "$tmpdir/data/usr" ] && cp -a "$tmpdir/data/usr/." "$pkgdir/usr/"
+        [ -d "$tmpdir/data/etc" ] && cp -a "$tmpdir/data/etc/." "$pkgdir/etc/"
+
+        rm -rf "$tmpdir"
+    }
+
+    extract_one "core/epsonscan2_6.7.87.0-1_amd64.deb"
+    extract_one "plugins/epsonscan2-non-free-plugin_1.0.0.6-1_amd64.deb"
+}

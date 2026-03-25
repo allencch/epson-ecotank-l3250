@@ -1,0 +1,21 @@
+pkgname=epson-printer-utility
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="Epson printer utility"
+arch=('x86_64')
+url="https://download-center.epson.com/softwares"
+license=('custom')
+depends=('glibc' 'gtk3')
+source=("epson-printer-utility_1.2.2-1_amd64.deb")
+noextract=("epson-printer-utility_1.2.2-1_amd64.deb")
+sha256sums=('SKIP')
+
+package() {
+    cd "$srcdir"
+
+    tmpdir=$(mktemp -d)
+    bsdtar -xf epson-printer-utility_1.2.2-1_amd64.deb -C "$tmpdir"
+    bsdtar -xf "$tmpdir"/data.tar.* -C "$pkgdir"
+
+    rm -rf "$tmpdir"
+}
