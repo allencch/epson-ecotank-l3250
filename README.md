@@ -8,4 +8,3 @@ To obtain the Debian packages, one can go to the [official page](https://downloa
 
 Then `makepkg -i` to install the packages.
 
-NOTE: The packages are not tested yet though.
